@@ -1332,11 +1332,21 @@ fastify.get('/lotnews', async (request, reply) => {
     return array;
 })
 
+const last10yearCache = new Map();
+
 fastify.get('/last10year', async (request, reply) => {
     // get date from query
     const date = request.query.date
     // get year from date last 4 digit
     const year = date.substring(4, 8)
+
+    if (last10yearCache.has(date)) {
+        const cachedData = last10yearCache.get(date)
+        reply.type('application/json')
+        reply.send(cachedData)
+        return cachedData
+    }
+
     // minus 10 year
     const last10year = parseInt(year) - 10
     // create array from last 10 year to year
@@ -1371,6 +1381,7 @@ fastify.get('/last10year', async (request, reply) => {
             json[allnumber[i]] = 1
         }
     }
+    last10yearCache.set(date, json)
     reply.type('application/json')
     reply.send(json)
     return json
