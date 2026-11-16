@@ -1418,7 +1418,7 @@ fastify.get('/nextlot', async (request, reply) => {
     const probed = new Map(); // dateStr -> parsed body (null on error/timeout)
     await Promise.all(candidateDates.map(async (dateStr) => {
         try {
-            const response = await fetch(url + '/?date=' + dateStr, { signal: AbortSignal.timeout(8000) });
+            const response = await fetch(url + '/index3?date=' + dateStr, { signal: AbortSignal.timeout(8000) });
             probed.set(dateStr, await response.json());
         } catch (error) {
             probed.set(dateStr, null);
@@ -1441,7 +1441,7 @@ fastify.get('/nextlot', async (request, reply) => {
         if (Date.now() >= deadline) break;
         if (probed.get(dateStr) !== null) continue;
         try {
-            const response = await fetch(url + '/?date=' + dateStr, { signal: AbortSignal.timeout(10000) });
+            const response = await fetch(url + '/index3?date=' + dateStr, { signal: AbortSignal.timeout(10000) });
             const data = await response.json();
             if (isUndrawn(data)) {
                 return sendResult({ date: dateStr, data: data });
